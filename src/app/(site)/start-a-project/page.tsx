@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { briefFaqs } from "@/content/brief";
+import { bookingFaqs } from "@/content/booking";
 import { site, stats, marketsLong } from "@/content/site";
-import BriefForm from "@/components/site/BriefForm";
+import BookCall from "@/components/site/BookCall";
 import { FadeUp, Item, Stagger } from "@/components/site/motion";
 import {
   Body,
@@ -15,11 +15,11 @@ import {
 export const metadata: Metadata = {
   title: "Start a project",
   description:
-    "Send a project brief straight to the engineers who would build it. No sign-in, no sales call, no NDA needed first: a reply from a founder, usually within one business day.",
+    "Book a 45-minute call with the engineers who would build your project. Pick a time in your own timezone and get a Google Meet invite straight away. No sign-in, no sales layer.",
   openGraph: {
     title: "Start a project · CodeGang",
     description:
-      "Send a project brief straight to the engineers who would build it. No sign-in, no sales layer.",
+      "Book a 45-minute call with the engineers who would build your project. No sign-in, no sales layer.",
     url: "/start-a-project",
   },
   alternates: { canonical: "/start-a-project" },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: briefFaqs.map((f) => ({
+  mainEntity: bookingFaqs.map((f) => ({
     "@type": "Question",
     name: f.q,
     acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -43,13 +43,13 @@ const faqSchema = {
 const promises = [
   {
     n: "01",
-    title: "It reaches a founder, not a queue",
-    body: "The brief lands in the founders' Telegram the moment you send it. Nobody triages it, scores it, or drops it into a nurture sequence.",
+    title: "The invite arrives straight away",
+    body: "Google sends you a calendar invite with the Meet link. Nobody scores your request or drops you into a nurture sequence.",
   },
   {
     n: "02",
-    title: "An engineer answers",
-    body: "Usually inside a business day, with questions about the problem rather than a link to somebody's calendar.",
+    title: "An engineer turns up prepared",
+    body: "The founders read what you wrote before the call, so the 45 minutes go on the problem rather than on introductions. No deck.",
   },
   {
     n: "03",
@@ -77,13 +77,13 @@ export default function StartAProjectPage() {
               size="xl"
               className="mt-5"
               lead="Tell us what you need built."
-              trail="An engineer reads it."
+              trail="An engineer takes the call."
             />
             <Body className="mt-6 max-w-xl text-base">
-              Five short steps, no sign-in, and no sales layer on the other
-              side. Your brief goes straight to the founders of a software
+              Pick a time and you are booked: no sign-in, and no sales layer
+              on the other side. You will talk to the founders of a software
               engineering company with {stats.live} systems live across{" "}
-              {marketsLong}, and the person who replies is the person
+              {marketsLong}, and the person on the call is the person
               who would build yours.
             </Body>
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[0.68rem] uppercase tracking-wider text-mute">
@@ -91,16 +91,16 @@ export default function StartAProjectPage() {
               <li aria-hidden>·</li>
               <li>NDA by default</li>
               <li aria-hidden>·</li>
-              <li>Reply in one business day</li>
+              <li>Open every day, any hour</li>
             </ul>
           </div>
         </Shell>
       </section>
 
-      {/* ══ The form ════════════════════════════════════════════════ */}
-      <section id="brief" className="scroll-mt-32 bg-bone pb-20">
+      {/* ══ Booking ═════════════════════════════════════════════════ */}
+      <section id="book" className="scroll-mt-32 bg-bone pb-20">
         <Shell>
-          <BriefForm />
+          <BookCall />
         </Shell>
       </section>
 
@@ -109,9 +109,9 @@ export default function StartAProjectPage() {
         <FadeUp>
           <SectionIntro
             align="center"
-            eyebrow="After you send it"
+            eyebrow="After you book"
             lead="Three things happen,"
-            trail="and none of them is a discovery call"
+            trail="and none of them is a sales pitch"
           />
         </FadeUp>
         <Stagger className="mt-12 grid gap-4 md:grid-cols-3">
@@ -139,13 +139,13 @@ export default function StartAProjectPage() {
       <Section tone="bone">
         <FadeUp>
           <SectionIntro
-            eyebrow="Before you write"
+            eyebrow="Before you book"
             lead="The questions"
             trail="everyone asks first"
           />
         </FadeUp>
         <div className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {briefFaqs.map((f) => (
+          {bookingFaqs.map((f) => (
             <FadeUp key={f.q}>
               <h3 className="text-[0.95rem] font-medium text-ink">{f.q}</h3>
               <p className="mt-2 text-[0.875rem] leading-relaxed text-ink-soft">
@@ -160,10 +160,10 @@ export default function StartAProjectPage() {
       <Section tone="ink">
         <FadeUp>
           <div className="mx-auto max-w-3xl text-center">
-            <p className="mono-label !text-bone/45">Not ready for a brief?</p>
+            <p className="mono-label !text-bone/45">Not ready to talk?</p>
             <h2 className="display-lg mt-5 text-bone">
               Read what we shipped{" "}
-              <span className="text-bone/50">before you write a word</span>
+              <span className="text-bone/50">before you book anything</span>
             </h2>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Link

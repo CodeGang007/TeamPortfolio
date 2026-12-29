@@ -33,7 +33,7 @@ export default function FooterCta() {
                 Talk to an engineer <Nudge />
               </Pill>
               <Pill href="/start-a-project" variant="light">
-                Brief us with documents
+                Book a call
               </Pill>
             </div>
 

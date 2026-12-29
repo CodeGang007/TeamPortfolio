@@ -123,7 +123,7 @@ export default function ContactForm({ about }: { about?: string }) {
       onSubmit={onSubmit}
       className="overflow-hidden rounded-2xl border border-line bg-paper shadow-frame-lg"
     >
-      {/* Header strip: same drafting treatment as the guided brief, so the
+      {/* Header strip: same drafting treatment as the booking card, so the
           two entry points on the site read as one family. */}
       <div className="blueprint-fine border-b border-line bg-bone-alt px-6 py-6 sm:px-10">
         <p className="mono-label !text-signal">Write to us</p>

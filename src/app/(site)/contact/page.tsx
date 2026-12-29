@@ -149,15 +149,15 @@ export default async function ContactPage({
 
                 <Rule className="my-6" />
 
-                <p className="mono-label">Detailed brief</p>
+                <p className="mono-label">Talk it through</p>
                 <p className="mt-2 text-[0.85rem] leading-relaxed text-ink-soft">
-                  Have a scoped project with documents and requirements?
+                  Prefer a conversation? Pick a time for a 45-minute call with an engineer.
                 </p>
                 <Link
                   href="/start-a-project"
                   className="mt-2 inline-block text-[0.85rem] font-medium text-signal hover:underline"
                 >
-                  Submit a full brief →
+                  Book a call →
                 </Link>
 
                 <Rule className="my-6" />
