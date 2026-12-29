@@ -55,6 +55,30 @@ Code is organized inside the `src` folder for a clean root directory.
 
 ---
 
+## 📅 Booking calendar
+
+`/start-a-project` books calls straight into the Google Calendar of
+`codegang0077@gmail.com`. Rules (length, notice, buffer) live in
+`src/content/booking.ts`. To block time off, add a busy event to that calendar.
+
+This is already set up. To redo it in a Google Cloud project:
+
+1.  Enable the [Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
+2.  Set up the [consent screen](https://console.cloud.google.com/auth/overview)
+    as **External**, add the site's home, privacy and terms links under
+    **Branding** (Google requires them to publish), then under **Audience** choose **Publish app**. Left in
+    "Testing", Google expires the access after 7 days and bookings stop.
+3.  Under [Clients](https://console.cloud.google.com/auth/clients), create one of
+    type **Desktop app** and download its JSON.
+4.  Run `node scripts/google-calendar-auth.mjs ~/Downloads/client_secret_XXX.json`
+    and approve as `codegang0077@gmail.com`, whose calendar takes the bookings.
+    Google warns that the app is unverified: that is expected for an
+    app only you approve (**Advanced → Go to app**).
+5.  Copy the three `GOOGLE_OAUTH_*` lines from `.env.local` into the production
+    environment variables and redeploy.
+
+---
+
 ## ⚡ Getting Started
 
 ### Prerequisites
