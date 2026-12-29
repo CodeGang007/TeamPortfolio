@@ -12,11 +12,13 @@ import { booking, isOfferedStart, MINUTE } from "@/content/booking";
 //   GOOGLE_OAUTH_CLIENT_ID
 //   GOOGLE_OAUTH_CLIENT_SECRET
 //   GOOGLE_OAUTH_REFRESH_TOKEN
-//   GOOGLE_CALENDAR_ID          optional, defaults to the owner's main calendar
+//
+// Bookings always go to that owner's main calendar. GOOGLE_CALENDAR_ID is
+// deliberately not read: the hosting settings still hold an old one.
 
 const API = "https://www.googleapis.com/calendar/v3";
-const calendarId = () => process.env.GOOGLE_CALENDAR_ID || "primary";
-const eventsPath = () => `/calendars/${encodeURIComponent(calendarId())}/events`;
+const CALENDAR = "primary";
+const EVENTS = `/calendars/${CALENDAR}/events`;
 
 export interface Interval {
   start: number;
@@ -104,7 +106,7 @@ async function busyBetween(from: number, to: number): Promise<Interval[]> {
     body: JSON.stringify({
       timeMin: new Date(from).toISOString(),
       timeMax: new Date(to).toISOString(),
-      items: [{ id: calendarId() }],
+      items: [{ id: CALENDAR }],
     }),
   });
   if (!res.ok) return fail("freeBusy", res);
@@ -157,7 +159,7 @@ async function existingBooking(requestId: string): Promise<CalendarEvent | undef
     privateExtendedProperty: `requestId=${requestId}`,
     maxResults: "1",
   });
-  const res = await call(`${eventsPath()}?${query}`);
+  const res = await call(`${EVENTS}?${query}`);
   if (!res.ok) return fail("lookup", res);
   return ((await res.json()) as { items?: CalendarEvent[] }).items?.[0];
 }
@@ -215,7 +217,7 @@ export async function createBooking(b: BookingRequest): Promise<BookingResult> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const id = `cg${b.start.toString(32)}a${attempt}`;
     const res = await call(
-      `${eventsPath()}?conferenceDataVersion=1&sendUpdates=all`,
+      `${EVENTS}?conferenceDataVersion=1&sendUpdates=all`,
       { method: "POST", body: JSON.stringify({ ...event, id }) }
     );
     if (res.ok) {
@@ -224,7 +226,7 @@ export async function createBooking(b: BookingRequest): Promise<BookingResult> {
     }
     if (res.status !== 409) return fail("insert", res);
 
-    const current = await call(`${eventsPath()}/${id}`);
+    const current = await call(`${EVENTS}/${id}`);
     if (!current.ok) return fail("get", current);
     const holder = (await current.json()) as CalendarEvent;
     const stillHere =
