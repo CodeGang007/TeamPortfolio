@@ -1,7 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { booking, bookingLimits, isOfferedStart } from "@/content/booking";
 import { createBooking, type BookingResult } from "@/lib/googleCalendar";
-import { notifyFoundersWhatsApp } from "@/lib/whatsapp";
+import { notifyFoundersBooking } from "@/lib/whatsapp";
 
 // Books a call. The calendar event is the record and Google sends the invite,
 // so Telegram and WhatsApp are heads-ups: if they fail, the booking stands.
@@ -163,7 +163,12 @@ export async function POST(request: NextRequest) {
     const text = rows.filter((r) => r !== null).join("\n");
     const sent = await Promise.allSettled([
       notifyTelegram(`📅 <b>Call booked — codegang.in</b>\n${escapeHtml(text)}`),
-      notifyFoundersWhatsApp(`📅 Call booked — codegang.in\n${text}`),
+      notifyFoundersBooking({
+        appointment: `${booking.durationMinutes} min call, codegang.in`,
+        guest: [name, phone, email, company].filter(Boolean).join(", "),
+        time: `${formatIn(start, "Asia/Kolkata")} IST`,
+        notes: message,
+      }),
     ]);
     if (sent[0].status === "rejected") {
       console.error("Booking Telegram notice failed (non-fatal):", sent[0].reason);

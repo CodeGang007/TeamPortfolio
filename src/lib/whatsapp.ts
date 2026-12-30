@@ -95,3 +95,30 @@ export async function notifyFoundersWhatsApp(body: string): Promise<boolean> {
   if (!to) return false;
   return sendWhatsAppText(to, body);
 }
+
+/** Template variables must be non-empty and free of newlines, tabs and long
+ *  runs of spaces, or Meta rejects the whole message. */
+function templateParam(value: string, max: number): string {
+  const chars = Array.from(value.replace(/\s+/g, " ").trim());
+  if (chars.length === 0) return "-";
+  return chars.length > max ? `${chars.slice(0, max - 1).join("")}…` : chars.join("");
+}
+
+/** Booking alert to the founders. Uses the approved `codegang_call_booked`
+ *  template: plain text is only delivered within 24h of them messaging us. */
+export async function notifyFoundersBooking(alert: {
+  appointment: string;
+  guest: string;
+  time: string;
+  notes: string;
+}): Promise<boolean> {
+  const to = process.env.WHATSAPP_FOUNDERS_NUMBER;
+  if (!to) return false;
+  // Caps keep the filled-in body under Meta's 1024-character limit.
+  return sendWhatsAppTemplate(to, "codegang_call_booked", "en", [
+    templateParam(alert.appointment, 60),
+    templateParam(alert.guest, 260),
+    templateParam(alert.time, 120),
+    templateParam(alert.notes, 400),
+  ]);
+}
