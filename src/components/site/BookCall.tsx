@@ -132,6 +132,9 @@ function Heading({ lead, trail }: { lead: string; trail: string }) {
   );
 }
 
+/** How often an open page re-reads the calendar while a time is being picked. */
+const REFRESH_MS = 15_000;
+
 export default function BookCall() {
   const reduced = useReducedMotion();
   const topRef = useRef<HTMLDivElement>(null);
@@ -150,15 +153,23 @@ export default function BookCall() {
   const [error, setError] = useState("");
   const [meetLink, setMeetLink] = useState<string>();
 
+  const latestFetch = useRef(0);
+
   const fetchSlots = useCallback(async (fresh = false) => {
+    // Only the newest request may write, so a slow reply cannot bring back a
+    // time that a later one already removed.
+    const id = ++latestFetch.current;
     try {
-      // After a lost slot, step around the CDN's 30-second copy.
+      // `fresh` steps around the CDN's copy.
       const res = await fetch(`/api/booking/slots${fresh ? `?t=${Date.now()}` : ""}`);
       if (!res.ok) throw new Error();
-      setStarts(((await res.json()) as { slots: number[] }).slots);
+      const { slots } = (await res.json()) as { slots: number[] };
+      if (id !== latestFetch.current) return;
+      setStarts(slots);
       setLoad("ready");
     } catch {
-      setLoad("failed");
+      // A failed refresh keeps the times already on screen.
+      if (id === latestFetch.current) setLoad((l) => (l === "ready" ? l : "failed"));
     }
   }, []);
 
@@ -170,6 +181,25 @@ export default function BookCall() {
     setTimeZone(own);
     fetchSlots();
   }, [fetchSlots]);
+
+  // Times booked by someone else must leave a page that is already open. Not
+  // during the details step: there the slot may be missing because this very
+  // visitor booked it and lost the reply, and the server checks it anyway.
+  const watching = step === "time" && load === "ready";
+  useEffect(() => {
+    if (!watching) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") fetchSlots();
+    };
+    // Coming back to the list, by choice or after losing a slot, reads live.
+    fetchSlots(true);
+    const timer = setInterval(refresh, REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [watching, fetchSlots]);
 
   const days = useMemo(() => groupByDay(starts, timeZone), [starts, timeZone]);
   // Fall back to the first open day when the choice is unset or no longer
@@ -250,7 +280,6 @@ export default function BookCall() {
         if (data?.code === "taken") {
           setPicked(null);
           goTo("time");
-          await fetchSlots(true);
         }
         return;
       }
